@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deleteAtEnd Stepper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear study aid, exam-note calm
+   IDEA: an engineering datasheet panel that steps through one function
+   PICTURE: the linked list itself, with temp moving and the changed cell lit
+   COLOUR and TYPE: cobalt strip, white panels, amber for the one changed cell; Space Grotesk + Inter
+   LAYOUT: title strip, diagram, code beside caption, controls under the diagram */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1222;--muted:#5a6278;--zone:#eef2ff;--line:#c9d2ec;--node:#ffffff;--temp:#5b4fd6;--hot:#fff1d6;--strip:#1240e0;--hotline:#d48a0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--strip);color:#fff;padding:18px max(5vw,16px)}
+h1{font:600 clamp(24px,3.4vw,34px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.fig{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--ink);cursor:pointer}
+button.primary{background:var(--strip);border-color:var(--strip);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--temp);outline-offset:2px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--strip)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+pre{margin:0;background:var(--node);border:1px solid var(--line);border-radius:10px;padding:12px 0;overflow-x:auto;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+pre div{padding:0 14px;white-space:pre;border-left:4px solid transparent}
+pre div.hl{background:var(--hot);border-left-color:var(--hotline)}
+.cap{background:var(--node);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cap h2{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+.cap p{margin:0}
+.rules{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+.rules b{color:var(--ink);font-weight:500}
+.cap,.rules{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.dots{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>deleteAtEnd: prev follows temp to the last node</h1>
+<p>CST108 Programming Practice · Topic 3-2 Linked List. Deleting the last node of 10 → 20 → 25 → 30 → NULL (the list in the slide's main after deleteAtBeginning). Use the buttons or ← → keys.</p>
+</header>
+<main>
+<div class="fig"><svg id="pic" viewBox="0 0 680 300" role="img" aria-labelledby="ptitle"><title id="ptitle">Linked list diagram for the current step</title></svg></div>
+<div class="bar">
+<button id="prev">Previous</button>
+<button id="next" class="primary">Next</button>
+<button id="reset">Restart</button>
+<div class="dots" id="dots"></div>
+</div>
+<div class="grid">
+<pre id="code"><div>deleteAtEnd(&amp;head);   // in main</div><div>void deleteAtEnd(Node** head) {</div><div>    if (*head == NULL)</div><div>        return;</div><div>    Node* temp = *head;</div><div>    Node* prev = NULL;</div><div>    if (temp->next == NULL) { // only one node</div><div>        free(temp);</div><div>        *head = NULL;</div><div>        return;</div><div>    }</div><div>    while (temp->next != NULL) {</div><div>        prev = temp;</div><div>        temp = temp->next;</div><div>    }</div><div>    prev->next = NULL;</div><div>    free(temp);</div><div>}</div></pre>
+<div class="cap" aria-live="polite"><h2 id="ctitle"></h2><p id="ctext"></p></div>
+</div>
+<div class="rules">
+<p><b>Two pointers:</b> temp finds the node to free (the last one); prev stays one node behind, because the cell that changes is the second-to-last node's next.</p>
+<p><b>temp-&gt;next != NULL</b> stops temp ON the last node. With temp != NULL it would walk past it to NULL and there would be nothing to free.</p>
+<p><b>Order:</b> first prev-&gt;next = NULL (remove from the list), then free(temp) (give the memory back). Two separate actions.</p>
+<p><b>One node only:</b> there is no second-to-last node, prev stays NULL, so the function frees it and sets *head = NULL instead.</p>
+</div>
+</main>
+<script>
+{
+const steps=[
+ {p:null,t:null,lines:[0,1,2,3],title:"Call and empty check",text:"main passes &head. *head points to 10, so the list is not empty and the function does not return."},
+ {p:null,t:0,lines:[4,5],title:"temp = *head, prev = NULL",text:"temp starts on the first node, 10. prev is NULL because there is no node before 10."},
+ {p:null,t:0,lines:[6],title:"Only one node? No",text:"10's next is 20, not NULL, so there is more than one node. The one-node block is skipped."},
+ {p:0,t:1,lines:[11,12,13],title:"10->next is not NULL: move both",text:"prev = temp puts prev on 10, then temp moves forward to 20. prev is always one node behind temp."},
+ {p:1,t:2,lines:[11,12,13],title:"20->next is not NULL: move both",text:"prev moves to 20, temp moves to 25."},
+ {p:2,t:3,lines:[11,12,13],title:"25->next is not NULL: move both",text:"prev moves to 25, temp moves to 30."},
+ {p:2,t:3,lines:[11],title:"30->next is NULL: stop",text:"The condition is false, so the loop ends. temp is on the last node, 30, and prev is on the second-to-last node, 25."},
+ {p:2,t:3,cut:true,lines:[15],title:"prev->next = NULL",text:"25's next cell (highlighted) changes from the address of 30 to NULL. 25 is now the last node, and 30 is no longer in the list, but its memory is still in use."},
+ {p:2,t:3,cut:true,freed:true,lines:[16],title:"free(temp)",text:"The memory of 30 is given back to the system. Result: 10 → 20 → 25 → NULL. prev and temp are local variables and disappear when the function returns."}
+];
+const X=[130,270,410,550],V=["10","20","25","30"];
+const pic=document.getElementById('pic'),codeLines=[...document.querySelectorAll('#code div')];
+const dots=document.getElementById('dots');
+dots.innerHTML=steps.map(()=>'<span></span>').join('');
+let i=0;
+const node=(x,y,v,nx,hot,gone)=>{const st=gone?'stroke:var(--muted);fill:none':'fill:var(--node);stroke:var(--ink)';const dash=gone?' stroke-dasharray="5 4"':'';const tf=gone?'var(--muted)':'var(--ink)';
+return `<rect x="${x}" y="${y}" width="50" height="46" rx="5" style="${st}" stroke-width="1"${dash}/>
+<text x="${x+25}" y="${y+23}" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="500" style="fill:${tf}">${v}</text>
+<rect x="${x+50}" y="${y}" width="66" height="46" rx="5" style="${hot?'fill:var(--hot);stroke:var(--hotline)':st}" stroke-width="${hot?2.5:1}"${dash}/>
+<text x="${x+83}" y="${y+23}" text-anchor="middle" dominant-baseline="central" font-size="14" style="fill:${tf}">${nx}</text>`;};
+const arrow=(x1,y1,x2,y2,c,w)=>{const m=c.includes('temp')?'ah-temp':c.includes('muted')?'ah-prev':'ah';return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${c}" stroke-width="${w}" marker-end="url(#${m})"/>`;};
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" style="fill:${c}"/></marker>`;
+const pill=(cx,y,label,c,txt)=>`<rect x="${cx-40}" y="${y}" width="80" height="36" rx="18" style="fill:${c}"/><text x="${cx}" y="${y+18}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="500" style="fill:${txt}">${label}</text>`;
+function draw(){
+ const s=steps[i];
+ let g=`<defs>${mk('ah','var(--ink)')}${mk('ah-temp','var(--temp)')}${mk('ah-prev','var(--muted)')}</defs>`;
+ g+=`<rect x="20" y="120" width="70" height="46" rx="5" style="fill:var(--node);stroke:var(--ink)"/><text x="55" y="143" text-anchor="middle" dominant-baseline="central" font-size="15" style="fill:var(--ink)">head</text>`;
+ g+=arrow(90,143,125,143,'var(--ink)',1.5);
+ for(let k=0;k<4;k++){
+  const last=k===3,hot=k===2&&s.cut;
+  let nx=last?'NULL':'●';
+  if(k===2&&s.cut)nx='NULL';
+  g+=node(X[k],120,V[k],nx,hot,last&&s.freed);
+  if(!last&&!(k===2&&s.cut))g+=arrow(X[k]+92,143,X[k+1]-5,143,'var(--ink)',1.5);
+ }
+ if(s.freed)g+=`<text x="608" y="190" text-anchor="middle" font-size="13" style="fill:var(--muted)">freed</text>`;
+ if(s.t!==null){const tx=X[s.t]+58;g+=pill(tx,26,'temp','var(--temp)','var(--bg)');g+=arrow(tx,62,tx,114,'var(--temp)',2);}
+ if(s.p!==null){const px=X[s.p]+58;g+=pill(px,236,'prev','var(--muted)','var(--bg)');g+=arrow(px,236,px,172,'var(--muted)',2);}
+ else if(s.t!==null){g+=`<text x="${X[0]+58}" y="250" text-anchor="middle" font-size="15" style="fill:var(--muted)">prev = NULL</text>`;}
+ pic.innerHTML=`<title>${s.title}</title>`+g;
+ codeLines.forEach((d,k)=>d.classList.toggle('hl',s.lines.includes(k)));
+ document.getElementById('ctitle').textContent=`${i+1}/${steps.length} · ${s.title}`;
+ document.getElementById('ctext').textContent=s.text;
+ [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+ document.getElementById('prev').disabled=i===0;
+ document.getElementById('next').disabled=i===steps.length-1;
+}
+const go=d=>{i=Math.max(0,Math.min(steps.length-1,i+d));draw();};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('reset').addEventListener('click',()=>{i=0;draw();});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+draw();
+}
+</script>
+</body>
+</html>
