@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directional Derivative</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* Shared look for all study-visuals pages. Keep this block as it is.
+   Compatibility (Obsidian mobile uses an old engine): no light-dark(), no context-stroke,
+   var() colours only inside style="..." in SVG, never in fill=/stroke= attributes. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1222;--muted:#5a6278;--zone:#eef2ff;--line:#c9d2ec;--node:#ffffff;--temp:#5b4fd6;--hot:#fff1d6;--strip:#1240e0;--hotline:#d48a0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--strip);color:#fff;padding:18px max(5vw,16px)}
+h1{font:600 clamp(24px,3.4vw,34px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.fig{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--ink);cursor:pointer}
+button.primary{background:var(--strip);border-color:var(--strip);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--temp);outline-offset:2px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--strip)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+pre{margin:0;background:var(--node);border:1px solid var(--line);border-radius:10px;padding:12px 0;overflow-x:auto;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+pre div{padding:0 14px;white-space:pre;border-left:4px solid transparent}
+pre div.hl{background:var(--hot);border-left-color:var(--hotline)}
+.cap{background:var(--node);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cap h2{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+.cap p{margin:0}
+.rules{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+.rules b{color:var(--ink);font-weight:500}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.dots{margin-left:0}}
+/* Page-specific: sliders, animation buttons and number readout. */
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;background:var(--node);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.ctl label{display:flex;align-items:center;gap:10px;font:14px "JetBrains Mono",ui-monospace,monospace}
+.ctl input[type=range]{flex:1;accent-color:var(--strip);min-height:32px}
+.ctl .btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.ctl table{grid-column:1/-1;width:100%;border-collapse:collapse;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.ctl td{padding:2px 4px;border-top:1px solid var(--line)}
+.ctl td+td{text-align:right}
+.ctl tr.err td{color:var(--hotline);font-weight:500}
+.ctl .note{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
+pre.math{font:17px/1.8 "Cambria Math","STIX Two Math","Times New Roman",serif;white-space:normal}
+pre.math div{white-space:pre-wrap}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.ctl button:disabled{opacity:.4}
+.fig+.fig{margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>Directional derivative: the slope when you walk from p in direction u</h1>
+<p>BSC130 Calculus II B · Chapter 14.6 Directional Derivatives and the Gradient Vectors (slides p.43–44). Example f(x, y) = x³ − 3xy + 4y² at p = (1, 2). Use the buttons or ← → keys; drag the sliders from step 2.</p>
+</header>
+<main>
+<div class="fig"><svg id="pic" viewBox="0 0 680 320" role="img" aria-labelledby="ptitle"><title id="ptitle">3D view for the current step</title></svg></div>
+<div class="fig" id="fig2"><svg id="side" viewBox="0 0 680 250" role="img" aria-labelledby="stitle"><title id="stitle">Side view: the cut along u</title></svg></div>
+<div class="bar">
+<button id="prev">Previous</button>
+<button id="next" class="primary">Next</button>
+<button id="reset">Restart</button>
+<div class="dots" id="dots"></div>
+</div>
+<div class="ctl" id="ctl">
+<label>θ <input type="range" id="th" min="0" max="360" step="any" value="30"><span id="thv"></span></label>
+<label>h <input type="range" id="h" min="0.02" max="0.5" step="any" value="0.4"><span id="hv"></span></label>
+<div class="btns"><button id="shrink">Animate h → 0</button><button id="big">h = 0.4</button><button id="spin">Rotate u</button></div>
+<table id="num"></table>
+<p class="note">θ = angle of u from the positive x-axis, so u = ⟨cos θ, sin θ⟩. h = distance walked along u.</p>
+</div>
+<div class="grid">
+<pre id="code" class="math"><div>f(x, y) = x³ − 3xy + 4y²,   p = (1, 2),   f(p) = 11</div><div>f<sub>x</sub>(p) = lim<sub>h→0</sub> [f(p + h<b>i</b>) − f(p)] ÷ h,   <b>i</b> = ⟨1, 0⟩</div><div>f<sub>y</sub>(p) = lim<sub>h→0</sub> [f(p + h<b>j</b>) − f(p)] ÷ h,   <b>j</b> = ⟨0, 1⟩</div><div><b>u</b> = ⟨a, b⟩ = ⟨cos θ, sin θ⟩,   |<b>u</b>| = 1</div><div>D<sub><b>u</b></sub>f(p) = lim<sub>h→0</sub> [f(p + h<b>u</b>) − f(p)] ÷ h</div><div>Theorem: D<sub><b>u</b></sub>f(x, y) = f<sub>x</sub>(x, y) a + f<sub>y</sub>(x, y) b</div><div>f<sub>x</sub> = 3x² − 3y = −3,   f<sub>y</sub> = −3x + 8y = 13   at (1, 2)</div><div>θ = π/6:  D<sub><b>u</b></sub>f(1, 2) = −3·(√3/2) + 13·(1/2) = (13 − 3√3)/2 ≈ 3.90</div></pre>
+<div class="cap" aria-live="polite"><h2 id="ctitle"></h2><p id="ctext"></p></div>
+</div>
+<div class="rules">
+<p><b>Meaning:</b> D<sub><b>u</b></sub>f(p) is the slope of the surface at p when you walk in the direction u: rise ÷ distance walked, with the distance h → 0.</p>
+<p><b>u must be a unit vector</b>, so that h is the real distance walked. If the question gives v, first use u = v ÷ |v|.</p>
+<p><b>f<sub>x</sub> and f<sub>y</sub> are special cases:</b> u = i (θ = 0) gives f<sub>x</sub>, u = j (θ = 90°) gives f<sub>y</sub>.</p>
+<p><b>To compute it, use the theorem, not the limit:</b> D<sub><b>u</b></sub>f = f<sub>x</sub> a + f<sub>y</sub> b = ∇f · u.</p>
+</div>
+</main>
+<script>
+{
+const steps=[
+ {lines:[0],lock:30,show:{},title:"The surface z = f(x, y) and the point p",text:"The purple mesh is the graph of f(x, y) = x³ − 3xy + 4y². Above p = (1, 2) the surface has height f(1, 2) = 1 − 6 + 16 = 11 (point P). The question is: how steep is the surface at P?"},
+ {lines:[1],lock:0,show:{walk:1},title:"f<sub>x</sub>: walk in the direction i",text:"Stand at p and walk a distance h in the direction i (along the x-axis). The surface height changes by f(p + hi) − f(p). Rise ÷ distance is the slope of the purple secant. As h → 0 it becomes f<sub>x</sub>(1, 2) = −3. Drag h or press 'Animate h → 0'."},
+ {lines:[2],lock:90,show:{walk:1},title:"f<sub>y</sub>: walk in the direction j",text:"Now walk in the direction j (along the y-axis). Same idea: rise ÷ distance → f<sub>y</sub>(1, 2) = 13. The surface is much steeper this way."},
+ {lines:[3,4],lock:30,show:{walk:1},title:"Any direction u: the directional derivative",text:"Why only i and j? Pick any unit vector u, here at θ = π/6 = 30°. The vertical plane through p in direction u cuts the surface in the amber curve C. Walk a distance h along u: the slope of the secant PQ is [f(p + hu) − f(p)] ÷ h."},
+ {lines:[4],lock:30,show:{walk:1,tan:1},auto:1,title:"h → 0: the secant turns into the tangent",text:"As h shrinks, Q slides down C toward P and the secant PQ turns into the tangent line T (blue). The limit of rise ÷ distance is D<sub><b>u</b></sub>f(1, 2) ≈ 3.90, the slope of T. That is the whole definition."},
+ {lines:[5,6,7],lock:30,show:{walk:1,tan:1},title:"The quick way: the theorem",text:"You do not compute the limit in the exam. Use D<sub><b>u</b></sub>f = f<sub>x</sub> a + f<sub>y</sub> b = −3·(√3/2) + 13·(1/2) = (13 − 3√3)/2 ≈ 3.90, the same number the secants approach (see the table)."},
+ {lines:[3,4,5],lock:null,show:{walk:1,tan:1},title:"Try any direction",text:"Drag θ or press 'Rotate u'. The slope D<sub><b>u</b></sub>f changes with the direction: θ = 0 gives f<sub>x</sub> = −3, θ = 90° gives f<sub>y</sub> = 13, and in some directions the surface goes down (negative slope)."}
+];
+const pic=document.getElementById('pic'),side=document.getElementById('side'),fig2=document.getElementById('fig2');
+const codeLines=[...document.querySelectorAll('#code div')],dots=document.getElementById('dots');
+dots.innerHTML=steps.map(()=>'<span></span>').join('');
+const thIn=document.getElementById('th'),hIn=document.getElementById('h'),ctl=document.getElementById('ctl');
+const spinB=document.getElementById('spin'),shrinkB=document.getElementById('shrink');
+let k=0,anim=null,spin=null;
+const f=(x,y)=>x**3-3*x*y+4*y*y, FX=-3, FY=13, Z0=11, FLOOR=4, R=0.5;
+// 3D projection: y to the right, x toward the viewer (down-right), z up.
+const X0=330,Y0=165,KZ=9;
+const P3=(x,y,z)=>[X0+240*(y-2)+130*(x-1),Y0+90*(x-1)-KZ*(z-Z0)];
+const pt=(x,y,z)=>P3(x,y,z).map(v=>v.toFixed(1)).join(',');
+const sub=t=>`<tspan baseline-shift="sub" font-size="10">${t}</tspan>`;
+const T=(x,y,t,sz,c,anc,wt)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc||'middle'}" dominant-baseline="central" font-size="${sz||14}" ${wt?'font-weight="500"':''} style="fill:${c||'var(--ink)'};stroke:var(--zone);stroke-width:4px;stroke-linejoin:round;paint-order:stroke">${t}</text>`;
+const pl=(pts,c,w,dash,op,mk)=>`<polyline points="${pts.join(' ')}" style="fill:none;stroke:${c}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} ${op?`stroke-opacity="${op}"`:''} ${mk?`marker-end="url(#${mk})"`:''}/>`;
+const circ=(a,b,c,r)=>`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${r||5}" style="fill:${c};stroke:var(--bg)" stroke-width="1.5"/>`;
+const fine=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const defs=`<defs>`+[['aInk','var(--ink)'],['aMut','var(--muted)'],['aHot','var(--hotline)']].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${c}"/></marker>`).join('')+`</defs>`;
+const mn=v=>(v<0?'−':'')+Math.abs(v);
+const fx=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+function draw(){
+ const s=steps[k],sh=s.show,th=+thIn.value*Math.PI/180,h=+hIn.value;
+ const a=Math.cos(th),b=Math.sin(th),D=FX*a+FY*b;
+ const g0=Z0,gh=f(1+h*a,2+h*b),q=(gh-g0)/h;
+ let g=defs;
+ // surface mesh
+ for(const y of fine(1.5,2.5,8))g+=pl(fine(0.5,1.5,24).map(x=>pt(x,y,f(x,y))),'var(--temp)',1.1,0,0.6);
+ for(const x of fine(0.5,1.5,8))g+=pl(fine(1.5,2.5,24).map(y=>pt(x,y,f(x,y))),'var(--temp)',1.1,0,0.6);
+ const [px,py]=P3(1,2,Z0),[fx0,fy0]=P3(1,2,FLOOR);
+ g+=pl([pt(1,2,FLOOR),pt(1,2,Z0)],'var(--muted)',1.2,1);
+ {const [ex,ey]=P3(1+a,2+b,FLOOR),dl=Math.hypot(ex-fx0,ey-fy0)||1,ox=sh.walk?-(ex-fx0)/dl:-0.6,oy=sh.walk?-(ey-fy0)/dl:0.8;g+=circ(fx0,fy0,'var(--muted)',3.5)+T(fx0+ox*20,fy0+oy*16,'p = (1, 2)',13,'var(--muted)',ox>0.3?'start':ox<-0.3?'end':'middle');}
+ if(sh.walk){
+  // floor arrow u and the walked point
+  g+=pl([pt(1,2,FLOOR),pt(1+0.35*a,2+0.35*b,FLOOR)],'var(--ink)',2.4,0,0,'aInk');
+  {const [ux,uy]=P3(1+0.35*a,2+0.35*b,FLOOR),[ox,oy]=P3(1,2,FLOOR),L=Math.hypot(ux-ox,uy-oy)||1;g+=T(ux+(uy-oy)/L*14,uy-(ux-ox)/L*14,'<tspan font-weight="700">u</tspan>',15,'var(--ink)','middle',1);}
+  const [qfx,qfy]=P3(1+h*a,2+h*b,FLOOR),[qx,qy]=P3(1+h*a,2+h*b,gh);
+  g+=pl([pt(1+h*a,2+h*b,FLOOR),pt(1+h*a,2+h*b,gh)],'var(--muted)',1.2,1);
+  g+=circ(qfx,qfy,'var(--muted)',3);
+  // the cut curve C
+  g+=pl(fine(-R,R,40).map(t=>pt(1+t*a,2+t*b,f(1+t*a,2+t*b))),'var(--hotline)',3.2);
+  {const t=-R,[cx,cy]=P3(1+t*a,2+t*b,f(1+t*a,2+t*b));g+=T(cx+(cx>px?10:-10),cy,'C',14,'var(--hotline)',cx>px?'start':'end',1);}
+  if(sh.tan)g+=pl([pt(1-0.35*a,2-0.35*b,Z0-0.35*D),pt(1+0.35*a,2+0.35*b,Z0+0.35*D)],'var(--strip)',2.4);
+  // secant P→Q, extended a little both sides
+  const e=0.1;g+=pl([pt(1-e*a,2-e*b,Z0-e*q),pt(1+(h+e)*a,2+(h+e)*b,Z0+(h+e)*q)],'var(--temp)',2.2);
+  {let nx=-(qy-py),ny=qx-px;const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if(ny<0){nx=-nx;ny=-ny;}g+=circ(qx,qy,'var(--temp)',5)+T(qx+nx*16,qy+ny*16,'Q',14,'var(--temp)','middle',1);}
+ }
+ {const [ex,ey]=P3(1+a,2+b,Z0+D);let nx=-(ey-py),ny=ex-px;const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if(ny>0){nx=-nx;ny=-ny;}if(!sh.walk){nx=-0.7;ny=-0.7;}g+=circ(px,py,'var(--ink)',5.5)+T(px+nx*24,py+ny*20,'P(1, 2, 11)',14,'var(--ink)',nx>0.3?'start':nx<-0.3?'end':'middle',1);}
+ // axis key
+ g+=`<line x1="40" y1="256" x2="88" y2="256" style="stroke:var(--muted)" stroke-width="1.2"/>`+T(96,256,'y',13,'var(--muted)','start');
+ g+=`<line x1="40" y1="256" x2="40" y2="208" style="stroke:var(--muted)" stroke-width="1.2"/>`+T(40,198,'z',13,'var(--muted)');
+ g+=`<line x1="40" y1="256" x2="73" y2="279" style="stroke:var(--muted)" stroke-width="1.2"/>`+T(82,288,'x',13,'var(--muted)');
+ const lg=[['var(--temp)','surface']];
+ if(sh.walk)lg.push(['var(--hotline)','cut C along u']);
+ if(sh.tan)lg.push(['var(--strip)','tangent T']);
+ lg.forEach(([c,t],i)=>{const x=150+i*150;g+=`<rect x="${x}" y="298" width="14" height="14" rx="3" style="fill:${c}"/>`+T(x+20,305,t,13,'var(--muted)','start');});
+ pic.innerHTML=`<title>${s.title.replace(/<[^>]+>/g,'')}</title>`+g;
+ // side view: the cut C flattened, t = distance walked along u
+ fig2.style.display=sh.walk?'':'none';
+ if(sh.walk){
+  const zs=fine(-R,R,60).map(t=>f(1+t*a,2+t*b));let lo=Math.min(...zs),hi=Math.max(...zs);if(hi-lo<4){const m=(hi+lo)/2;lo=m-2;hi=m+2;}
+  const SX=t=>340+t*560,SY=z=>205-(z-lo)/(hi-lo)*170;
+  let w=defs;
+  w+=`<line x1="${SX(-0.52)}" y1="225" x2="${SX(0.56)}" y2="225" style="stroke:var(--muted)" stroke-width="1.2" marker-end="url(#aMut)"/>`;
+  w+=T(SX(0.56)-4,240,'t = distance walked along <tspan font-weight="700">u</tspan>',13,'var(--muted)','end');
+  w+=`<line x1="${SX(0)}" y1="232" x2="${SX(0)}" y2="12" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>`+T(SX(0)+8,18,'z',13,'var(--muted)','start');
+  w+=pl(fine(-R,R,60).map(t=>`${SX(t).toFixed(1)},${SY(f(1+t*a,2+t*b)).toFixed(1)}`),'var(--hotline)',3.2);
+  if(sh.tan)w+=pl([`${SX(-0.4)},${SY(Z0-0.4*D)}`,`${SX(0.4)},${SY(Z0+0.4*D)}`].map(p=>p.split(',').map(Number).map(v=>v.toFixed(1)).join(',')),'var(--strip)',2.4);
+  const e=0.08;w+=pl([[-e,Z0-e*q],[h+e,Z0+(h+e)*q]].map(([t,z])=>`${SX(t).toFixed(1)},${SY(z).toFixed(1)}`),'var(--temp)',2.2);
+  // run and rise
+  const x0=SX(0),x1=SX(h),y0=SY(Z0),y1=SY(gh);
+  w+=`<line x1="${x0}" y1="${y0}" x2="${x1.toFixed(1)}" y2="${y0}" style="stroke:var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  w+=`<line x1="${x1.toFixed(1)}" y1="${y0}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" style="stroke:var(--hotline)" stroke-width="3"/>`;
+  const up=gh>Z0;
+  if(x1-x0>26)w+=T((x0+x1)/2,y0+(up?14:-14),'h',14,'var(--ink)','middle',1);
+  if(Math.abs(y1-y0)>24)w+=T(x1+10,(y0+y1)/2,'f(p + h<tspan font-weight="700">u</tspan>) − f(p)',13,'var(--hotline)','start',1);
+  w+=circ(x0,y0,'var(--ink)',5.5)+T(x0-10,y0+(up?14:-14),'P',14,'var(--ink)','end',1);
+  w+=circ(x1,y1,'var(--temp)',5)+T(x1+(up?-10:10),y1+(up?-12:12),'Q',14,'var(--temp)',up?'end':'start',1);
+  w+=T(20,22,'side view of the cut C (z axis stretched to fit)',13,'var(--muted)','start');
+  w+=T(20,44,'secant slope = '+fx(q,3),14,'var(--temp)','start',1);
+  if(sh.tan)w+=T(20,66,'tangent slope D'+sub('<tspan font-weight="700">u</tspan>')+'f = '+fx(D,3),14,'var(--strip)','start',1);
+  side.innerHTML=`<title>Side view of the cut along u</title>`+w;
+ }
+ // controls
+ ctl.style.display=sh.walk?'':'none';
+ thIn.disabled=s.lock!==null;spinB.disabled=s.lock!==null;
+ document.getElementById('thv').textContent=(+thIn.value).toFixed(0)+'°';
+ document.getElementById('hv').textContent=h.toFixed(3);
+ const rows=[['u = ⟨a, b⟩','⟨'+fx(a,3)+', '+fx(b,3)+'⟩'],['h',h.toFixed(3)],['f(p + hu) − f(p)',fx(gh-g0,4)],['[f(p + hu) − f(p)] ÷ h',fx(q,4)],['limit: f<sub>x</sub>a + f<sub>y</sub>b',fx(D,4)]];
+ document.getElementById('num').innerHTML=rows.map((r,i)=>`<tr${i>=3?' class="err"':''}><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ codeLines.forEach((d,n)=>d.classList.toggle('hl',s.lines.includes(n)));
+ document.getElementById('ctitle').innerHTML=`${k+1}/${steps.length} · ${s.title}`;
+ document.getElementById('ctext').innerHTML=s.text;
+ [...dots.children].forEach((d,n)=>d.classList.toggle('on',n===k));
+ document.getElementById('prev').disabled=k===0;
+ document.getElementById('next').disabled=k===steps.length-1;
+}
+function stopAll(){if(anim){cancelAnimationFrame(anim);anim=null;}if(spin){cancelAnimationFrame(spin);spin=null;spinB.textContent='Rotate u';}}
+function shrink(){
+ if(anim)cancelAnimationFrame(anim);
+ const h0=+hIn.value<0.1?0.4:+hIn.value,t0=performance.now(),dur=2600;
+ const tick=now=>{const u=Math.min(1,(now-t0)/dur);hIn.value=(h0*Math.pow(0.02/h0,u)).toFixed(4);draw();anim=u<1?requestAnimationFrame(tick):null;};
+ anim=requestAnimationFrame(tick);
+}
+function toggleSpin(){
+ if(spin){cancelAnimationFrame(spin);spin=null;spinB.textContent='Rotate u';return;}
+ spinB.textContent='Stop';let last=performance.now();
+ const tick=now=>{thIn.value=((+thIn.value+(now-last)*0.04)%360).toFixed(2);last=now;draw();spin=requestAnimationFrame(tick);};
+ spin=requestAnimationFrame(tick);
+}
+function go(d){
+ const n=Math.max(0,Math.min(steps.length-1,k+d));if(n===k&&d!==0)return;
+ stopAll();k=n;const s=steps[k];
+ if(s.lock!==null)thIn.value=s.lock;
+ if(!s.auto&&d!==0&&s.lock!==null)hIn.value=0.4;
+ draw();if(s.auto)shrink();
+}
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('reset').addEventListener('click',()=>{stopAll();k=0;thIn.value=30;hIn.value=0.4;draw();});
+shrinkB.addEventListener('click',shrink);
+document.getElementById('big').addEventListener('click',()=>{if(anim){cancelAnimationFrame(anim);anim=null;}hIn.value=0.4;draw();});
+spinB.addEventListener('click',toggleSpin);
+thIn.addEventListener('input',draw);hIn.addEventListener('input',()=>{if(anim){cancelAnimationFrame(anim);anim=null;}draw();});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+draw();
+}
+</script>
+</body>
+</html>

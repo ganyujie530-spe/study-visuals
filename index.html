@@ -52,7 +52,8 @@ const courses=[
   {href:"bsc129/inclusion-exclusion-bit-strings.html",title:"Inclusion–exclusion: 6-bit strings with 000 or 111",sub:"Topic 5 · split A by the first 000, swap 0 ↔ 1 for B, 20 + 20 − 2 = 38"}
  ]},
  {name:"BSC130 Calculus II B",notes:[
-  {href:"bsc130/differentiability.html",title:"Differentiability: the tangent plane's error shrinks faster than the step",sub:"Chapter 14.4 · Δz vs dz, ε₁Δx + ε₂Δy → 0, linearization of x e^(xy) at (1, 0) is x + y"}
+  {href:"bsc130/differentiability.html",title:"Differentiability: the tangent plane's error shrinks faster than the step",sub:"Chapter 14.4 · Δz vs dz, ε₁Δx + ε₂Δy → 0, linearization of x e^(xy) at (1, 0) is x + y"},
+  {href:"bsc130/directional-derivative.html",title:"Directional derivative: the slope when you walk from p in direction u",sub:"Chapter 14.6 · secant slope [f(p + hu) − f(p)] ÷ h → D<sub>u</sub>f, f(x, y) = x³ − 3xy + 4y² at (1, 2), θ = π/6 gives (13 − 3√3)/2"}
  ]}
 ];
 document.getElementById('list').innerHTML=courses.map(c=>`<h2>${c.name}</h2><ul>${c.notes.map(n=>`<li><a href="${n.href}"><b>${n.title}</b><span>${n.sub}</span></a></li>`).join('')}</ul>`).join('');
