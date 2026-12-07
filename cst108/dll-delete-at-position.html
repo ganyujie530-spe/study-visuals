@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubly linked list deleteAtPosition Stepper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* Shared look for all study-visuals pages. Keep this block as it is.
+   Compatibility (Obsidian mobile uses an old engine): no light-dark(), no context-stroke,
+   var() colours only inside style="..." in SVG, never in fill=/stroke= attributes. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1222;--muted:#5a6278;--zone:#eef2ff;--line:#c9d2ec;--node:#ffffff;--temp:#5b4fd6;--hot:#fff1d6;--strip:#1240e0;--hotline:#d48a0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e6e9f5;--muted:#9aa3bd;--zone:#141a30;--line:#2a3456;--node:#10162a;--temp:#a69dff;--hot:#4a3207}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--strip);color:#fff;padding:18px max(5vw,16px)}
+h1{font:600 clamp(24px,3.4vw,34px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.fig{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--ink);cursor:pointer}
+button.primary{background:var(--strip);border-color:var(--strip);color:#fff}
+button.on{border:2px solid var(--strip);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--temp);outline-offset:2px}
+.scen{margin:0 0 14px}
+.scen span{font-size:15px;color:var(--muted)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--strip)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+pre{margin:0;background:var(--node);border:1px solid var(--line);border-radius:10px;padding:12px 0;overflow-x:auto;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+pre div{padding:0 14px;white-space:pre;border-left:4px solid transparent}
+pre div.hl{background:var(--hot);border-left-color:var(--hotline)}
+.cap{background:var(--node);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cap h2{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+.cap p{margin:0}
+.cap .out{margin-top:10px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--zone);border-radius:6px;padding:6px 10px}
+.rules{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+.rules b{color:var(--ink);font-weight:500}
+.cap,.rules,.scen{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.dots{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Doubly linked list deleteAtPosition: fix the left link, fix the right link, then free</h1>
+<p>CST108 Programming Practice · Topic 3-3 Linked List. The list 90 ⇄ 80 ⇄ 555 (the slide's main, after deleteAtBeginning and deleteAtEnd). Pick a case, then use the buttons or ← → keys.</p>
+</header>
+<main>
+<div class="bar scen">
+<span>Case:</span>
+<button id="s2">Position 2 (middle node)</button>
+<button id="s3">Position 3 (slide's example, last node)</button>
+</div>
+<div class="fig"><svg id="pic" viewBox="0 0 700 290" role="img" aria-labelledby="ptitle"><title id="ptitle">Doubly linked list diagram for the current step</title></svg></div>
+<div class="bar">
+<button id="prev">Previous</button>
+<button id="next" class="primary">Next</button>
+<button id="reset">Restart</button>
+<div class="dots" id="dots"></div>
+</div>
+<div class="grid">
+<pre id="code"><div id="call"></div><div>void deleteAtPosition(Node** head, Node** tail, int position) {</div><div>    if (*head == NULL || position &lt; 1)</div><div>        return;</div><div>    Node* temp = *head;</div><div>    int index = 1;</div><div>    while (temp != NULL &amp;&amp; index &lt; position) {</div><div>        temp = temp->next;</div><div>        index++;</div><div>    }</div><div>    if (temp == NULL) {</div><div>        printf("Position out of range\n");</div><div>        return;</div><div>    }</div><div>    if (temp->prev != NULL)   // not the first node</div><div>        temp->prev->next = temp->next;</div><div>    else</div><div>        *head = temp->next;</div><div>    if (temp->next != NULL)   // not the last node</div><div>        temp->next->prev = temp->prev;</div><div>    else</div><div>        *tail = temp->prev;</div><div>    printf("Deleted (position %d): %d\n", position, temp->data);</div><div>    free(temp);</div><div>}</div></pre>
+<div class="cap" aria-live="polite"><h2 id="ctitle"></h2><p id="ctext"></p><div class="out" id="cout" hidden></div></div>
+</div>
+<div class="rules">
+<p><b>No prev variable needed:</b> index &lt; position stops temp ON the node to delete. The node before it is temp-&gt;prev, the node after it is temp-&gt;next.</p>
+<p><b>Two separate fixes:</b> the left neighbour's next skips temp (or head moves, if temp is first); the right neighbour's prev skips temp (or tail moves, if temp is last).</p>
+<p><b>Why the NULL checks:</b> if temp is first, temp-&gt;prev is NULL and temp-&gt;prev-&gt;next would crash; if temp is last, temp-&gt;next is NULL and temp-&gt;next-&gt;prev would crash.</p>
+<p><b>Order:</b> both links first, then printf (temp-&gt;data is still readable), free(temp) last.</p>
+</div>
+</main>
+<script>
+{
+const X=[70,280,490],V=["90","80","555"];
+function build(P){
+ let s={next:[1,2,null],prev:[null,0,1],head:0,tail:2,freed:-1,t:null,idx:null,hot:null,out:null};
+ const st=[];
+ const push=(o)=>{st.push(Object.assign({},s,{next:s.next.slice(),prev:s.prev.slice()},o));};
+ push({lines:[0,1,2,3],title:"Call and checks",text:`main passes &head, &tail and position ${P}. The list is not empty and ${P} is not less than 1, so the function goes on.`});
+ s.t=0;s.idx=1;
+ push({lines:[4,5],title:"temp = *head, index = 1",text:"temp starts on the first node, 90. index counts which node temp is on, so it starts at 1."});
+ while(s.idx<P){
+  const a=s.idx;s.t++;s.idx++;
+  push({lines:[6,7,8],title:`index = ${a}: ${a} < ${P}, move`,text:`The condition is true, so temp moves to the next node, ${V[s.t]}, and index becomes ${s.idx}.`});
+ }
+ push({lines:[6],title:`index = ${P}: ${P} < ${P} is false, stop`,text:`The loop ends. temp is ON node number ${P} (${V[s.t]}), the node to delete. No prev variable is needed: its neighbours are temp->prev and temp->next.`});
+ push({lines:[10],title:"temp == NULL? No",text:`temp points to a real node, so position ${P} exists in the list.`});
+ const t=s.t;
+ s.next[t-1]=s.next[t];s.hot='n'+(t-1);
+ push({lines:[14,15],title:"Left side: temp->prev->next = temp->next",text:`temp->prev is ${V[t-1]}, not NULL, so temp is not the first node. ${V[t-1]}'s next cell (highlighted) gets temp->next, which is ${s.next[t]===null?'NULL':V[s.next[t]]}. Going forward, ${V[t-1]} now skips ${V[t]}.`});
+ if(P===2){
+  s.prev[t+1]=s.prev[t];s.hot='p'+(t+1);
+  push({lines:[18,19],title:"Right side: temp->next->prev = temp->prev",text:`temp->next is ${V[t+1]}, not NULL, so temp is not the last node. ${V[t+1]}'s prev cell (highlighted) gets temp->prev, which is ${V[t-1]}. Going backward, ${V[t+1]} now skips ${V[t]}.`});
+ }else{
+  s.tail=s.prev[t];s.hot='tail';
+  push({lines:[18,20,21],title:"Right side: *tail = temp->prev",text:`temp->next is NULL, so temp is the last node and there is no right neighbour to fix. Instead tail (highlighted) moves back to temp->prev, ${V[t-1]}, which becomes the new last node.`});
+ }
+ s.hot=null;
+ push({lines:[22],title:"printf",text:"temp is out of the list but its memory is still valid, so temp->data can be printed now, before free.",out:`Deleted (position ${P}): ${V[t]}`});
+ s.freed=t;
+ push({lines:[23],title:"free(temp)",text:`The memory of ${V[t]} is given back. Result: ${P===2?'90 ⇄ 555, head on 90, tail on 555':'90 ⇄ 80, head on 90, tail on 80'}. temp disappears when the function returns.`});
+ return st;
+}
+let P=3,steps=build(P),i=0;
+const pic=document.getElementById('pic'),codeLines=[...document.querySelectorAll('#code div')];
+const dots=document.getElementById('dots');
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" style="fill:${c}"/></marker>`;
+const mname=c=>c.includes('temp')?'ah-temp':c.includes('muted')?'ah-mut':c.includes('hotline')?'ah-hot':'ah';
+const arrow=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${c}" stroke-width="${w}" marker-end="url(#${mname(c)})"/>`;
+const path=(d,c,w)=>`<path d="${d}" style="fill:none;stroke:${c}" stroke-width="${w}" marker-end="url(#${mname(c)})"/>`;
+const cell=(x,w,txt,hot,gone,big)=>{const st=hot?'fill:var(--hot);stroke:var(--hotline)':gone?'fill:none;stroke:var(--muted)':'fill:var(--node);stroke:var(--ink)';
+ return `<rect x="${x}" y="110" width="${w}" height="46" rx="5" style="${st}" stroke-width="${hot?2.5:1}"${gone?' stroke-dasharray="5 4"':''}/><text x="${x+w/2}" y="133" text-anchor="middle" dominant-baseline="central" font-size="${big?18:13}"${big?' font-weight="500"':''} style="fill:${gone?'var(--muted)':'var(--ink)'}">${txt}</text>`;};
+const pill=(cx,y,label,c,hot)=>`<rect x="${cx-38}" y="${y}" width="76" height="32" rx="16" style="fill:${c}${hot?';stroke:var(--hotline)':''}" stroke-width="${hot?3:0}"/><text x="${cx}" y="${y+16}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="500" style="fill:var(--bg)">${label}</text>`;
+function draw(){
+ const s=steps[i];
+ let g=`<defs>${mk('ah','var(--ink)')}${mk('ah-temp','var(--temp)')}${mk('ah-mut','var(--muted)')}${mk('ah-hot','var(--hotline)')}</defs>`;
+ for(let k=0;k<3;k++){
+  const x=X[k],gone=s.freed===k;
+  g+=cell(x,46,s.prev[k]===null?'NULL':'●',s.hot==='p'+k,gone,false);
+  g+=cell(x+46,50,V[k],false,gone,true);
+  g+=cell(x+96,46,s.next[k]===null?'NULL':'●',s.hot==='n'+k,gone,false);
+  g+=`<text x="${x+23}" y="172" text-anchor="middle" font-size="11" style="fill:var(--muted)">prev</text><text x="${x+119}" y="172" text-anchor="middle" font-size="11" style="fill:var(--muted)">next</text>`;
+ }
+ for(let k=0;k<3;k++){
+  if(s.freed===k)continue;
+  const n=s.next[k],p=s.prev[k],hn=s.hot==='n'+k,hp=s.hot==='p'+k;
+  if(n===k+1)g+=arrow(X[k]+142,122,X[n]-4,122,'var(--ink)',1.5);
+  else if(n===k+2)g+=path(`M${X[k]+119} 110 L${X[k]+119} 84 L${X[n]+23} 84 L${X[n]+23} 106`,'var(--hotline)',2.5);
+  if(p===k-1)g+=arrow(X[k],144,X[p]+146,144,'var(--ink)',1.5);
+  else if(p===k-2)g+=path(`M${X[k]+23} 180 L${X[k]+23} 198 L${X[p]+98} 198 L${X[p]+98} 162`,'var(--hotline)',2.5);
+ }
+ if(s.freed>=0)g+=`<text x="${X[s.freed]+71}" y="100" text-anchor="middle" font-size="13" style="fill:var(--muted)">freed</text>`;
+ const hx=X[s.head]+71,tx=X[s.tail]+71;
+ g+=pill(hx,236,'head','var(--ink)',false)+arrow(hx,236,hx,184,'var(--ink)',2);
+ g+=pill(tx,236,'tail',s.hot==='tail'?'var(--hotline)':'var(--ink)',s.hot==='tail')+arrow(tx,236,tx,184,s.hot==='tail'?'var(--hotline)':'var(--ink)',2);
+ if(s.t!==null){
+  const cx=X[s.t]+71;
+  g+=pill(cx,8,'temp','var(--temp)',false)+arrow(cx,40,cx,s.freed>=0?86:104,'var(--temp)',2);
+  if(s.idx!==null)g+=`<text x="${cx-46}" y="24" text-anchor="end" dominant-baseline="central" font-size="14" style="fill:var(--temp)">index = ${s.idx}</text>`;
+ }
+ pic.innerHTML=`<title>${s.title}</title>`+g;
+ codeLines.forEach((d,k)=>d.classList.toggle('hl',s.lines.includes(k)));
+ document.getElementById('ctitle').textContent=`${i+1}/${steps.length} · ${s.title}`;
+ document.getElementById('ctext').textContent=s.text;
+ const o=document.getElementById('cout');o.hidden=!s.out;o.textContent=s.out?'Output: '+s.out:'';
+ [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+ document.getElementById('prev').disabled=i===0;
+ document.getElementById('next').disabled=i===steps.length-1;
+}
+function setCase(p){
+ P=p;steps=build(P);i=0;
+ document.getElementById('call').textContent=`deleteAtPosition(&head, &tail, ${P});   // in main`;
+ document.getElementById('s2').classList.toggle('on',P===2);
+ document.getElementById('s3').classList.toggle('on',P===3);
+ dots.innerHTML=steps.map(()=>'<span></span>').join('');
+ draw();
+}
+const go=d=>{i=Math.max(0,Math.min(steps.length-1,i+d));draw();};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('reset').addEventListener('click',()=>{i=0;draw();});
+document.getElementById('s2').addEventListener('click',()=>setCase(2));
+document.getElementById('s3').addEventListener('click',()=>setCase(3));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+setCase(3);
+}
+</script>
+</body>
+</html>
